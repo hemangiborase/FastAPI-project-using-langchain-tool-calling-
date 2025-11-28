@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>FastAPI Chatbot</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.chat-container {
+    width: 380px;
+    background:#fff;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+    display:flex;
+    flex-direction:column;
+}
+
+.chat-header {
+    background:#4CAF50;
+    color:white;
+    padding:10px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.chat-messages {
+    flex:1;
+    padding:10px;
+    overflow-y:auto;
+    font-size:14px;
+}
+
+.msg {
+    margin-bottom:8px;
+}
+
+.user {
+    text-align:right;
+    color:blue;
+}
+
+.bot {
+    text-align:left;
+    color:green;
+}
+
+.error {
+    color:red;
+    text-align:left;
+}
+
+.chat-input {
+    display:flex;
+    border-top:1px solid #ccc;
+}
+
+.chat-input input {
+    flex:1;
+    padding:10px;
+    border:none;
+    outline:none;
+}
+
+.chat-input button {
+    padding:10px 15px;
+    border:none;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+.chat-input button:hover {
+    background:#45a049;
+}
+
+.clear-btn {
+    background:#f44336;
+    border:none;
+    color:white;
+    cursor:pointer;
+    padding:5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="chat-container">
+
+<div class="chat-header">
+    FastAPI Chatbot
+    <button class="clear-btn" onclick="clearChat()">Clear</button>
+</div>
+
+<div class="chat-messages" id="chat"></div>
+
+<div class="chat-input">
+    <input type="text" id="userInput" placeholder="Type message..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const chat = document.getElementById("chat");
+    const text = input.value.trim();
+    
+    if (!text) return;
+
+    appendMessage("You: " + text, "user");
+    input.value = "";
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                user_input: text
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.tool_output) {
+            appendMessage("Bot: " + data.tool_output, "bot");
+        } else if (data.response) {
+            appendMessage("Bot: " + data.response, "bot");
+        } else {
+            appendMessage("Bot: Unexpected response", "error");
+        }
+    }
+
+    catch (error) {
+        appendMessage("Bot: Cannot connect to server", "error");
+        console.error(error);
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function appendMessage(text, className) {
+    const chat = document.getElementById("chat");
+    const div = document.createElement("div");
+    div.className = "msg " + className;
+    div.innerText = text;
+    chat.appendChild(div);
+}
+
+function clearChat() {
+    document.getElementById("chat").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
+

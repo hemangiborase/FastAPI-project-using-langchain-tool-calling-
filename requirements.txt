@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-dotenv
+pydantic
+openai
+
+langchain
+langchain-community
+langchain-core
+langchain-openai
+
+sqlite-utils
